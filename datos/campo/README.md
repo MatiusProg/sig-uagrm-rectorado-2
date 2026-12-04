@@ -12,9 +12,11 @@ Un `.swmz` de SW Maps es un zip con `Projects/*.swm2` (SQLite) y `Photos/`.
 | `swmaps/luis-sendero.swmz` | Luis | Entrada principal y sendero "entrada más cercana" (11 puntos), 1 foto |
 | `croquis/yeison-exterior.jpeg` | Yeison | Exterior: entrada principal, rampa, paso de cebra, Cruce 1, Tramos 1 y 2, parqueo |
 | `croquis/cristian-planta-baja.jpeg` | Cristian | Planta baja: Secretaría General, Recepción, gradas, Rectorado |
+| `croquis/douglas-piso-1.jpeg` | Douglas | Piso 1: las 10 oficinas/secretarías, baño y escalera |
+| `croquis/douglas-piso-2.jpeg` | Douglas | Piso 2: oficinas 201–209, baños H/M, área de estar y escalera (sin saber qué unidad ocupa cada oficina) |
 | `fotos-karen/*.jpeg` | Karen | Parqueos y paso de cebra (sin GPS: WhatsApp borra el EXIF) |
 
-Pendiente: croquis de Douglas.
+Los puntos del piso 1 y todo el piso 2 se ubican con los croquis de Douglas (ver `CROQUIS_P1/P2` en `scripts/etl/cargar_campo.py`): el marco del croquis se ajusta a las cuatro esquinas del edificio, con arriba = fachada norte.
 
 ## Observaciones
 

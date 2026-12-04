@@ -64,6 +64,26 @@ UNIDADES = [
 # Un mismo código puede recibir varios registros: se toma la geometría del primero y las
 # fotos de todos.
 # --------------------------------------------------------------------------------------------
+# Croquis de Douglas: marco exterior del edificio en píxeles (x0, y0, x1, y1). Arriba = fachada norte
+# (lo confirman los puntos de SW Maps, que caen todos del lado correcto aunque corridos 2–10 m).
+CROQUIS_P1 = (15, 15, 610, 765)  # datos/campo/croquis/douglas-piso-1.jpeg
+CROQUIS_P2 = (10, 10, 608, 762)  # datos/campo/croquis/douglas-piso-2.jpeg
+
+
+def croquis(marco, x, y):
+    """Píxel del croquis → posición local (a, b) del edificio (ver digitalizar.en_edificio)."""
+    x0, y0, x1, y1 = marco
+    return round((x - x0) / (x1 - x0), 3), round(1 - (y - y0) / (y1 - y0), 3)
+
+
+SIN_ACCESO = "Del croquis del piso 2: no hubo acceso para relevar qué unidad ocupa la oficina."
+
+
+def oficina_p2(n, x, y):
+    return dict(nombre=f"Oficina {n}", tipo="OFICINA", unidad=None, piso=2, pos=croquis(CROQUIS_P2, x, y),
+                crudos=[], descripcion=SIN_ACCESO)
+
+
 AMBIENTES = {
     "CAMPUS-ADM-SG": dict(nombre="Secretaría General", tipo="SECRETARIA", unidad="SG", piso=0, pos=(0.15, 0.25),
                           referencia="Al lado del cajero del Banco Ganadero",
@@ -80,27 +100,31 @@ AMBIENTES = {
     "CAMPUS-ADM-ATM-MSC": dict(nombre="Cajero automático Banco Mercantil Santa Cruz", tipo="CAJA", unidad=None,
                                piso=0, pos=(0.90, 0.08), referencia="En la entrada principal",
                                crudos=[("cristian", "7438439b")]),
-    # Piso 1 (Douglas): ubicados a mano en SW Maps, sin GPS
+    # Piso 1 (Douglas): en SW Maps se ubicaron a mano, sin GPS; la posición sale de su croquis
     "CAMPUS-ADM-DAEF": dict(nombre="Dirección Administrativa Económica y Financiera", tipo="OFICINA",
-                            unidad="DAEF", piso=1, crudos=[("douglas", "cdab1256")]),
+                            unidad="DAEF", piso=1, pos=croquis(CROQUIS_P1, 535, 236), crudos=[("douglas", "cdab1256")]),
     "CAMPUS-ADM-DAEF-SEC": dict(nombre="Secretaría DAF", tipo="SECRETARIA", unidad="DAEF", piso=1,
-                                crudos=[("douglas", "321aea35")]),
+                                pos=croquis(CROQUIS_P1, 510, 88), crudos=[("douglas", "321aea35")]),
     "CAMPUS-ADM-AF": dict(nombre="Activo Fijo", tipo="OFICINA", unidad="DAEF-AF", piso=1,
-                          crudos=[("douglas", "15509df5")]),
+                          pos=croquis(CROQUIS_P1, 535, 539), crudos=[("douglas", "15509df5")]),
     "CAMPUS-ADM-CC": dict(nombre="Compras y Contrataciones", tipo="OFICINA", unidad="DAEF-CC", piso=1,
-                          crudos=[("douglas", "337254b8")]),
+                          pos=croquis(CROQUIS_P1, 114, 690), crudos=[("douglas", "337254b8")]),
     "CAMPUS-ADM-IEU": dict(nombre="Infraestructura y Equipamiento Universitario", tipo="OFICINA",
-                           unidad="DAEF-IEU", piso=1, crudos=[("douglas", "5e65b077")]),
+                           unidad="DAEF-IEU", piso=1, pos=croquis(CROQUIS_P1, 89, 501), crudos=[("douglas", "5e65b077")]),
     "CAMPUS-ADM-MMU": dict(nombre="Mantenimiento y Mejoramiento Universitario", tipo="OFICINA",
-                           unidad="DAEF-MMU", piso=1, crudos=[("douglas", "9bcb1abe")]),
+                           unidad="DAEF-MMU", piso=1, pos=croquis(CROQUIS_P1, 311, 690), crudos=[("douglas", "9bcb1abe")]),
     "CAMPUS-ADM-PRES": dict(nombre="Presupuesto", tipo="OFICINA", unidad="DAEF-PRES", piso=1,
-                            crudos=[("douglas", "0d6e6b7f")]),
+                            pos=croquis(CROQUIS_P1, 535, 388), crudos=[("douglas", "0d6e6b7f")]),
     "CAMPUS-ADM-CONT-SEC": dict(nombre="Secretaría de Contabilidad", tipo="SECRETARIA", unidad=None, piso=1,
-                                crudos=[("douglas", "d40da848")]),
+                                pos=croquis(CROQUIS_P1, 114, 88), crudos=[("douglas", "d40da848")]),
     "CAMPUS-ADM-UJL": dict(nombre="Unidad Jurídico Legal", tipo="OFICINA", unidad="UJL", piso=1,
-                           crudos=[("douglas", "7a25ffe8")]),
+                           pos=croquis(CROQUIS_P1, 89, 274), crudos=[("douglas", "7a25ffe8")]),
     "CAMPUS-ADM-PLAN": dict(nombre="Unidad de Planificación", tipo="OFICINA", unidad="PLAN", piso=1,
-                            crudos=[("douglas", "124ec755")]),
+                            pos=croquis(CROQUIS_P1, 311, 88), crudos=[("douglas", "124ec755")]),
+    # Piso 2: solo el croquis de Douglas (centro de cada oficina)
+    **{f"CAMPUS-ADM-OF{n}": oficina_p2(n, x, y) for n, x, y in (
+        (201, 109, 75), (202, 307, 75), (203, 507, 75), (204, 524, 307), (205, 315, 696), (206, 510, 696),
+        (207, 93, 232), (208, 93, 401), (209, 93, 553))},
 }
 
 PUNTOS = {
@@ -116,9 +140,15 @@ PUNTOS = {
                                 pos="N_PAS_O", nota="Solo se puede entrar con autorización.",
                                 crudos=[("cristian", "8fe29d16")]),
     "CAMPUS-ADM-GRADAS": dict(tipo="GRADAS", nombre="Gradas principales", piso=1, accesible=False,
-                              pos=(0.45, 0.42), crudos=[("douglas", "a51da683")]),
+                              pos=croquis(CROQUIS_P1, 311, 388), crudos=[("douglas", "a51da683")]),
     "CAMPUS-ADM-SAN-P1": dict(tipo="SANITARIO", nombre="Baño del primer piso", piso=1, accesible=None,
-                              crudos=[("douglas", "db2ce3a7")]),
+                              pos=croquis(CROQUIS_P1, 510, 690), crudos=[("douglas", "db2ce3a7")]),
+    "CAMPUS-ADM-GRADAS-P2": dict(tipo="GRADAS", nombre="Gradas principales (piso 2)", piso=2, accesible=False,
+                                 pos=croquis(CROQUIS_P2, 308, 385), crudos=[], nota="Del croquis del piso 2."),
+    "CAMPUS-ADM-SAN-P2-H": dict(tipo="SANITARIO", nombre="Baño de hombres (piso 2)", piso=2, accesible=None,
+                                pos=croquis(CROQUIS_P2, 62, 696), crudos=[], nota="Del croquis del piso 2."),
+    "CAMPUS-ADM-SAN-P2-M": dict(tipo="SANITARIO", nombre="Baño de mujeres (piso 2)", piso=2, accesible=None,
+                                pos=croquis(CROQUIS_P2, 166, 696), crudos=[], nota="Del croquis del piso 2."),
 }
 
 # Registros que no se cargan y por qué (queda en el reporte)
