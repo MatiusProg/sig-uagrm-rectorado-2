@@ -1,0 +1,243 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM-V01",
+    "TIPO": "PASILLO_TECHADO",
+    "NOMBRE": "Pasillo frontal (oeste)",
+    "SUPERFICIE": "cemento",
+    "TECHADO": true,
+    "ACCESIBLE": true
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1922007,
+      -17.7755125
+     ],
+     [
+      -63.1921604,
+      -17.7755022
+     ],
+     [
+      -63.1921443,
+      -17.7754844
+     ],
+     [
+      -63.1921229,
+      -17.7754639
+     ],
+     [
+      -63.1920987,
+      -17.7754639
+     ],
+     [
+      -63.1920746,
+      -17.7755022
+     ],
+     [
+      -63.1920531,
+      -17.7755176
+     ],
+     [
+      -63.1919968,
+      -17.7755176
+     ],
+     [
+      -63.1919673,
+      -17.7755176
+     ],
+     [
+      -63.1919351,
+      -17.7755227
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM-V02",
+    "TIPO": "PASILLO_TECHADO",
+    "NOMBRE": "Pasillo frontal (este)",
+    "SUPERFICIE": "cemento",
+    "TECHADO": true,
+    "ACCESIBLE": true
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1919351,
+      -17.7755227
+     ],
+     [
+      -63.1919056,
+      -17.7755278
+     ],
+     [
+      -63.1918707,
+      -17.7755431
+     ],
+     [
+      -63.1918225,
+      -17.7755508
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM-V03",
+    "TIPO": "SENDERO",
+    "NOMBRE": "Acceso lateral este",
+    "SUPERFICIE": "cemento",
+    "TECHADO": false,
+    "ACCESIBLE": true
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1919405,
+      -17.7754052
+     ],
+     [
+      -63.1919324,
+      -17.7754793
+     ],
+     [
+      -63.1919351,
+      -17.7755227
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM-V04",
+    "TIPO": "SENDERO",
+    "NOMBRE": "Rampa de la entrada principal (Ent-1)",
+    "SUPERFICIE": "cemento",
+    "TECHADO": false,
+    "ACCESIBLE": true
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1919351,
+      -17.7755227
+     ],
+     [
+      -63.1919405,
+      -17.7756351
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM-V05",
+    "TIPO": "SENDERO",
+    "NOMBRE": "Tramo 2 (rampa – Cruce 1)",
+    "SUPERFICIE": "cemento",
+    "TECHADO": false,
+    "ACCESIBLE": true
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1919405,
+      -17.7756351
+     ],
+     [
+      -63.1917849,
+      -17.7757117
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM-V06",
+    "TIPO": "SENDERO",
+    "NOMBRE": "Tramo 1 (paso de cebra)",
+    "SUPERFICIE": "cemento",
+    "TECHADO": false,
+    "ACCESIBLE": true
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1917849,
+      -17.7757117
+     ],
+     [
+      -63.1917661,
+      -17.7758726
+     ],
+     [
+      -63.1917903,
+      -17.7759773
+     ],
+     [
+      -63.1918788,
+      -17.7760156
+     ],
+     [
+      -63.1919137,
+      -17.7760974
+     ],
+     [
+      -63.1919485,
+      -17.7761101
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM-V07",
+    "TIPO": "SENDERO",
+    "NOMBRE": "Sendero a la avenida",
+    "SUPERFICIE": "cemento",
+    "TECHADO": false,
+    "ACCESIBLE": true
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -63.1919485,
+      -17.7761101
+     ],
+     [
+      -63.1923723,
+      -17.7761484
+     ],
+     [
+      -63.1925279,
+      -17.7762583
+     ]
+    ]
+   }
+  }
+ ]
+}

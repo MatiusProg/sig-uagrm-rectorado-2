@@ -1,0 +1,119 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-PARQ-ADM",
+    "TIPO": "PARQUEO",
+    "NOMBRE": "Parqueo del Edificio Administrativo",
+    "MATERIAL": "cemento",
+    "ACCESO": "publico",
+    "NOTA": "Al este del edificio, entre el Rectorado y el CAI-UAGRM. Incluye espacios para motos."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63.1918117,
+       -17.7752417
+      ],
+      [
+       -63.191565,
+       -17.7752187
+      ],
+      [
+       -63.1913102,
+       -17.775257
+      ],
+      [
+       -63.1912243,
+       -17.7754103
+      ],
+      [
+       -63.1913638,
+       -17.775446
+      ],
+      [
+       -63.1915918,
+       -17.7754512
+      ],
+      [
+       -63.1916857,
+       -17.7756095
+      ],
+      [
+       -63.1917661,
+       -17.775658
+      ],
+      [
+       -63.1918305,
+       -17.7755176
+      ],
+      [
+       -63.191852,
+       -17.7753388
+      ],
+      [
+       -63.1918117,
+       -17.7752417
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-AV-ADM",
+    "TIPO": "AREA_VERDE",
+    "NOMBRE": "Área verde lateral del Edificio Administrativo",
+    "MATERIAL": "cesped_natural",
+    "ACCESO": "publico",
+    "NOTA": "Franja arbolada entre el edificio y la avenida."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63.1923884,
+       -17.7750706
+      ],
+      [
+       -63.1922141,
+       -17.7750706
+      ],
+      [
+       -63.1922758,
+       -17.7754154
+      ],
+      [
+       -63.1922892,
+       -17.7756197
+      ],
+      [
+       -63.1923696,
+       -17.7756197
+      ],
+      [
+       -63.1924045,
+       -17.7753899
+      ],
+      [
+       -63.1923884,
+       -17.7750706
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

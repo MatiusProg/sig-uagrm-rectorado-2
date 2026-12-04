@@ -1,0 +1,44 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-ADM"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63.1922597,
+       -17.7754358
+      ],
+      [
+       -63.1919754,
+       -17.775515
+      ],
+      [
+       -63.1918815,
+       -17.7752085
+      ],
+      [
+       -63.1921658,
+       -17.7751293
+      ],
+      [
+       -63.1922597,
+       -17.7754358
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
