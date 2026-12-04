@@ -337,7 +337,9 @@ def leer_env():
 def aplicar(ambiente):
     env = leer_env()
     sufijo = ambiente.upper()
-    conexion = (f"host=aws-1-sa-east-1.pooler.supabase.com port=5432 dbname=postgres "
+    # Cada proyecto quedó en un clúster del pooler distinto (ver Supabase → Connect → Session pooler)
+    host = {"DEV": "aws-1-sa-east-1", "PROD": "aws-0-sa-east-1"}[sufijo]
+    conexion = (f"host={host}.pooler.supabase.com port=5432 dbname=postgres "
                 f"user=postgres.{env[f'SUPABASE_PROJECT_REF_{sufijo}']} sslmode=require")
     proc = subprocess.run(["psql", conexion, "-v", "ON_ERROR_STOP=1", "-q", "-f", str(SQL_SALIDA)],
                           env={**os.environ, "PGPASSWORD": env[f"SUPABASE_DB_PASSWORD_{sufijo}"]})

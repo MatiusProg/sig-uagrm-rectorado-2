@@ -19,6 +19,7 @@ type Opciones = {
   ruta: RutaDibujo | null
   modoClick: boolean
   onClickMapa: (lon: number, lat: number) => void
+  onPopup?: () => void
 }
 
 const CENTRO: L.LatLngExpression = [-17.77548, -63.19205]
@@ -69,7 +70,8 @@ export default function Mapa(o: Opciones) {
   const extras = useRef<L.LayerGroup | null>(null)
   const onClick = useRef(o.onClickMapa)
   const modo = useRef(o.modoClick)
-  useEffect(() => { onClick.current = o.onClickMapa; modo.current = o.modoClick })
+  const onPopup = useRef(o.onPopup)
+  useEffect(() => { onClick.current = o.onClickMapa; modo.current = o.modoClick; onPopup.current = o.onPopup })
 
   // Crear el mapa una sola vez
   useEffect(() => {
@@ -87,6 +89,7 @@ export default function Mapa(o: Opciones) {
     L.control.scale({ metric: true, imperial: false }).addTo(m)
     extras.current = L.layerGroup().addTo(m)
     m.on('click', (e: L.LeafletMouseEvent) => onClick.current(e.latlng.lng, e.latlng.lat))
+    m.on('popupopen', () => onPopup.current?.())
     mapa.current = m
     return () => {
       m.remove()
@@ -126,7 +129,7 @@ export default function Mapa(o: Opciones) {
           }),
         onEachFeature: (f, l) => {
           const p = (f as unknown as Feature).properties
-          l.bindPopup(popupHtml(p), { maxWidth: 320 })
+          l.bindPopup(popupHtml(p), { maxWidth: Math.min(320, window.innerWidth - 60), autoPanPadding: [12, 12] })
           l.on('click', (e: L.LeafletMouseEvent) => {
             if (!modo.current) return
             l.closePopup()
@@ -181,6 +184,16 @@ export default function Mapa(o: Opciones) {
         .bindTooltip('Destino').addTo(g)
     }
   }, [o.buffer, o.poligono, o.resaltados, o.ruta, o.datos])
+
+  // Encuadrar una ruta nueva completa
+  useEffect(() => {
+    const m = mapa.current
+    if (!m || !o.ruta) return
+    const b = L.geoJSON(o.ruta.linea as GeoJSON.Geometry).getBounds()
+      .extend([o.ruta.origen[1], o.ruta.origen[0]]).extend([o.ruta.destino[1], o.ruta.destino[0]])
+    m.closePopup()
+    m.fitBounds(b, { padding: [40, 40], maxZoom: 20 })
+  }, [o.ruta])
 
   // Ir a un elemento
   useEffect(() => {
