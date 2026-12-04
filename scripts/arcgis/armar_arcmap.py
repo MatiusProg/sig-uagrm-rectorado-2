@@ -33,7 +33,10 @@ SIMBOLOGIA_ARCHIVO = {
     u"Edificio Administrativo": "edificio.lyr", u"Áreas": "areas.lyr", u"Vías y senderos": "vias.lyr",
     u"Puntos de interés (planta baja)": "puntos_pb.lyr", u"Puntos de interés (piso 1)": "puntos_p1.lyr",
     u"Ambientes (planta baja)": "ambientes_pb.lyr", u"Ambientes (piso 1)": "ambientes_p1.lyr",
-}  # scripts/arcgis/descargar_fondo.py
+    # el piso 2 usa los mismos colores que el piso 1
+    u"Puntos de interés (piso 2)": "puntos_p1.lyr", u"Ambientes (piso 2)": "ambientes_p1.lyr",
+}
+PISOS = [("PB", u"planta baja"), ("P1", u"piso 1"), ("P2", u"piso 2")]  # scripts/arcgis/descargar_fondo.py
 SIMBOLOGIA = os.path.join(INSTAL, "ArcToolbox", "Templates", "Layers")
 WGS84 = arcpy.SpatialReference(4326)
 UTM20S = arcpy.SpatialReference(32720)  # WGS 84 / UTM zona 20 Sur: solo para la vista
@@ -186,6 +189,8 @@ def armar_mxd():
     agregar("punto_interes", u"Puntos de interés (piso 1)", "GroupPoints.lyr", "PISO = 1", ("NOMBRE", 6.5, (0, 0, 0)), False)
     agregar("ambiente", u"Ambientes (planta baja)", "GroupPoints.lyr", "PISO = 0", ("NOMBRE", 7, (0, 0, 0)))
     agregar("ambiente", u"Ambientes (piso 1)", "GroupPoints.lyr", "PISO = 1", ("NOMBRE", 7, (0, 0, 0)), False)
+    agregar("punto_interes", u"Puntos de interés (piso 2)", "GroupPoints.lyr", "PISO = 2", ("NOMBRE", 6.5, (0, 0, 0)), False)
+    agregar("ambiente", u"Ambientes (piso 2)", "GroupPoints.lyr", "PISO = 2", ("NOMBRE", 7, (0, 0, 0)), False)
 
     # Encuadre: edificio, áreas y vías, a una escala redonda
     ext = None
@@ -236,16 +241,16 @@ def armar_mxd():
 
 def exportar():
     """Un plano por piso: solo sus capas visibles y en la leyenda, en PNG (diapositivas) y PDF."""
-    for sufijo, piso, otro in (("PB", u"planta baja", u"piso 1"), ("P1", u"piso 1", u"planta baja")):
+    for sufijo, piso in PISOS:
         mxd = arcpy.mapping.MapDocument(MXD)
         df = arcpy.mapping.ListDataFrames(mxd)[0]
         leyenda = arcpy.mapping.ListLayoutElements(mxd, "LEGEND_ELEMENT")[0]
         for lyr in arcpy.mapping.ListLayers(mxd, "*", df):
             if u"(" in lyr.name and u"(Esri)" not in lyr.name:
                 lyr.visible = piso in lyr.name
-                if otro in lyr.name:
+                if not lyr.visible:
                     leyenda.removeItem(lyr)
-        if sufijo == "P1":
+        if sufijo != "PB":
             # plano interior: acercar al edificio (el sendero a la avenida es de planta baja)
             edificio = arcpy.mapping.ListLayers(mxd, u"Edificio Administrativo", df)[0]
             df.extent = edificio.getExtent()
@@ -255,8 +260,9 @@ def exportar():
         estilo = arcpy.mapping.ListStyleItems("ESRI.style", "Legend Items",
                                               "Horizontal Single Symbol Layer Name and Label")[0]
         for lyr in leyenda.listLegendItemLayers():
-            leyenda.updateItem(lyr, estilo)
-        if sufijo == "P1":
+            # use_visible_extent: solo los tipos que se ven en el plano (el piso 2 no tiene secretarías)
+            leyenda.updateItem(lyr, estilo, use_visible_extent=True)
+        if sufijo != "PB":
             # más corta: así ArcMap elige divisiones redondas (0-5-10 m) y el rótulo no se sale de la hoja
             barra = [e for e in arcpy.mapping.ListLayoutElements(mxd, "MAPSURROUND_ELEMENT") if "North" not in e.name][0]
             barra.elementWidth = 1.6

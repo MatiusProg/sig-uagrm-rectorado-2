@@ -205,7 +205,7 @@ function PanelCapas(p: {
           </li>
         ))}
       </ul>
-      <p className="nota">Los pisos 2 a 4 no se pudieron levantar: no hubo autorización para ingresar.</p>
+      <p className="nota">El piso 2 sale del croquis (sin acceso para saber qué unidad ocupa cada oficina). Los pisos 3 y 4 no se pudieron levantar.</p>
     </>
   )
 }
@@ -339,7 +339,7 @@ function PanelEspacial(p: {
           {poligonos.map((f: Feature) => <option key={f.properties.codigo} value={f.properties.codigo}>{f.properties.nombre}</option>)}
         </select></label>
         <label>Piso<select value={pisoPol} onChange={(e) => setPisoPol(e.target.value)}>
-          <option value="">Todos</option><option value="0">Planta baja</option><option value="1">Piso 1</option>
+          <option value="">Todos</option><option value="0">Planta baja</option><option value="1">Piso 1</option><option value="2">Piso 2</option>
         </select></label>
         <button onClick={() => void dentro()}>Consultar</button>
       </div>

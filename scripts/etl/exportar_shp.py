@@ -11,6 +11,7 @@ from pathlib import Path
 
 import shapefile
 
+sys.stdout.reconfigure(encoding="utf-8")
 RAIZ = Path(__file__).resolve().parents[2]
 SALIDA = RAIZ / "datos" / "shp"
 PRJ = ('GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],'
