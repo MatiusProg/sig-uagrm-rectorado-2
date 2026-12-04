@@ -16,3 +16,14 @@
 *.eapx binary
 *.swmz binary
 *.jpeg binary
+# File Geodatabase
+*.gdbtable binary
+*.gdbtablx binary
+*.gdbindexes binary
+*.atx binary
+*.spx binary
+*.freelist binary
+*.horizon binary
+arcgis/*.gdb/gdb binary
+arcgis/*.gdb/timestamps binary
+*.cpg text

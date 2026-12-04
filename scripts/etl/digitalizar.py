@@ -44,7 +44,9 @@ def anillo(pxs):
 
 
 # --- Edificio: base de la torre (esquinas SO, SE, NE, NO) -----------------------------------
-SO, SE, NE, NO = (666, 488), (772, 519), (807, 399), (701, 368)
+# Techo en la imagen: NO (695,331) NE (796,366) SE (767,470) SO (662,440). El desplazamiento
+# techo → base se mide en la esquina SE, donde se ve el pie de las fachadas sur y este: (+10, +37).
+SO, SE, NE, NO = (672, 477), (777, 507), (808, 400), (705, 368)
 
 
 def en_edificio(a, b):
@@ -64,17 +66,22 @@ EDIFICIOS = [{
 AREAS = [
     {"CODIGO": "CAMPUS-PARQ-ADM", "TIPO": "PARQUEO", "NOMBRE": "Parqueo del Edificio Administrativo",
      "MATERIAL": "cemento", "ACCESO": "publico",
-     "NOTA": "Al este del edificio, entre el Rectorado y el CAI-UAGRM. Incluye espacios para motos.",
-     "px": [(833, 412), (925, 403), (1020, 418), (1052, 478), (1000, 492), (915, 494),
-            (880, 556), (850, 575), (826, 520), (818, 450)]},
-    {"CODIGO": "CAMPUS-AV-ADM", "TIPO": "AREA_VERDE", "NOMBRE": "Área verde lateral del Edificio Administrativo",
+     "NOTA": "Al este del edificio, entre el Rectorado y el CAI-UAGRM. Solo la superficie pavimentada.",
+     "px": [(830, 405), (872, 400), (930, 412), (995, 428), (1025, 438), (1045, 455), (1052, 480), (1040, 493),
+            (965, 515), (912, 532), (885, 530), (878, 490), (882, 457), (860, 448), (835, 448), (826, 430)]},
+    {"CODIGO": "CAMPUS-JAR-PARQ", "TIPO": "JARDIN", "NOMBRE": "Isla verde del parqueo",
      "MATERIAL": "cesped_natural", "ACCESO": "publico",
-     "NOTA": "Franja arbolada entre el edificio y la avenida.",
-     "px": [(618, 345), (683, 345), (660, 480), (655, 560), (625, 560), (612, 470)]},
+     "NOTA": "Isla arbolada entre el acceso este del edificio y el parqueo.",
+     "px": [(835, 451), (880, 458), (876, 503), (845, 512), (818, 495), (815, 466)]},
+    {"CODIGO": "CAMPUS-AV-ADM", "TIPO": "AREA_VERDE", "NOMBRE": "Franja verde lateral del Edificio Administrativo",
+     "MATERIAL": "cesped_natural", "ACCESO": "publico",
+     "NOTA": "Franja arbolada entre la fachada oeste y la acera de la avenida (no incluye la avenida).",
+     "px": [(682, 360), (702, 369), (670, 478), (676, 512), (655, 524), (633, 530), (639, 500), (652, 450),
+            (667, 405)]},
 ]
 
 # --- Vías (de los recorridos GPS, en píxeles) -------------------------------------------------
-N_ESTE = (785, 476)      # entrada lateral este (Unidad Administrativa)
+N_ESTE = (788, 476)      # entrada lateral este (Unidad Administrativa)
 N_ENT = (787, 522)       # entrada principal: cruce del pasillo con el acceso
 N_RAMPA = (785, 566)     # pie de la rampa (Ent-1 Rampa del croquis)
 N_CRUCE1 = (843, 596)    # Cruce 1 del croquis
