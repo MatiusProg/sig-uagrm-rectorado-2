@@ -8,6 +8,9 @@ import './App.css'
 
 type Pestana = 'capas' | 'buscar' | 'espacial' | 'ruta'
 type Click = null | 'cerca' | 'origen'
+/** Altura del panel en el celular: solo pestañas, mitad de pantalla o casi completa. */
+type Hoja = 'min' | 'media' | 'max'
+const esMovil = () => window.matchMedia('(max-width: 800px)').matches
 
 const NOMBRE_RESULTADO: Record<string, string> = {
   ambiente: 'Ambiente', punto_interes: 'Punto', area: 'Área', edificio: 'Edificio', via: 'Vía',
@@ -30,6 +33,11 @@ export default function App() {
   const [ruta, setRuta] = useState<RutaDibujo | null>(null)
   const [modoClick, setModoClick] = useState<Click>(null)
   const [tabla, setTabla] = useState<Capa | null>(null)
+  const [hoja, setHoja] = useState<Hoja>('min')
+  const [avisoRuta, setAvisoRuta] = useState<string | null>(null)
+  // En el celular, el panel se pliega cuando hay que mirar o tocar el mapa
+  const plegar = () => { if (esMovil()) setHoja('min') }
+  const mostrar = () => { if (esMovil()) setHoja('media') }
 
   useEffect(() => {
     cargarDatos().then(setDatos).catch((e: Error) => setError(e.message))
@@ -44,10 +52,29 @@ export default function App() {
     return [...s].sort((a, b) => a - b)
   }, [datos])
 
-  const irA = (lon: number, lat: number, codigo?: string, zoom?: number) => setFoco({ lon, lat, codigo, zoom, n: Date.now() })
+  const irA = (lon: number, lat: number, codigo?: string, zoom?: number) => {
+    setFoco({ lon, lat, codigo, zoom, n: Date.now() })
+    plegar()
+  }
+  const elegirEnMapa = (c: Click) => { setModoClick(c); if (c) plegar() }
+  const elegirPestana = (p: Pestana) => {
+    if (p === pestana) setHoja(hoja === 'min' ? 'media' : 'min')
+    else { setPestana(p); if (hoja === 'min') setHoja('media') }
+  }
+  // arrastrar la barra del panel hacia arriba o abajo
+  const [arrastre, setArrastre] = useState<number | null>(null)
+  const soltar = (y: number) => {
+    if (arrastre === null) return
+    const dy = y - arrastre
+    setArrastre(null)
+    if (Math.abs(dy) < 25) return
+    const orden: Hoja[] = ['min', 'media', 'max']
+    const i = orden.indexOf(hoja) + (dy < 0 ? 1 : -1)
+    setHoja(orden[Math.max(0, Math.min(2, i))])
+  }
 
   const limpiar = () => {
-    setResaltados([]); setBuffer(null); setPoligono(null); setRuta(null); setModoClick(null)
+    setResaltados([]); setBuffer(null); setPoligono(null); setRuta(null); setModoClick(null); setAvisoRuta(null)
   }
 
   // estado compartido por los paneles de consulta espacial y ruta
@@ -63,10 +90,12 @@ export default function App() {
       try {
         const r = await cercaDe(lon, lat, radio)
         setResultados(r); setResaltados(r)
+        mostrar()
       } catch (e) { setError((e as Error).message) }
     } else if (modoClick === 'origen') {
       setModoClick(null)
       setOrigen([lon, lat])
+      mostrar()
     }
   }
 
@@ -74,7 +103,7 @@ export default function App() {
     <div className="app">
       <header>
         <div>
-          <h1>SIG UAGRM · Edificio Administrativo</h1>
+          <h1>SIG UAGRM · <span className="largo">Edificio Administrativo</span><span className="corto">Rectorado (2)</span></h1>
           <p>Oficinas administrativas del Rectorado (2) · Campus Universitario · WGS84</p>
         </div>
         <div className="controles-header">
@@ -84,20 +113,25 @@ export default function App() {
               {pisos.map((p) => <option key={p} value={p}>{nombrePiso(p)}</option>)}
             </select>
           </label>
-          <label>Mapa base
+          <label><span className="largo">Mapa base</span><span className="corto">Mapa</span>
             <select value={base} onChange={(e) => setBase(e.target.value as Base)}>
-              <option value="satelite">Satélite (Esri)</option>
-              <option value="calles">Calles (OpenStreetMap)</option>
+              <option value="satelite">Satélite</option>
+              <option value="calles">Calles</option>
             </select>
           </label>
         </div>
       </header>
 
-      <aside>
-        <nav>
+      <aside className={`hoja-${hoja}`}>
+        <div className="asa" onClick={() => setHoja(hoja === 'min' ? 'media' : hoja === 'media' ? 'max' : 'min')}
+          onPointerDown={(e) => setArrastre(e.clientY)} onPointerUp={(e) => soltar(e.clientY)}
+          aria-label="Subir o bajar el panel" role="button" />
+        <nav onPointerDown={(e) => setArrastre(e.clientY)} onPointerUp={(e) => soltar(e.clientY)}>
           {(['capas', 'buscar', 'espacial', 'ruta'] as Pestana[]).map((p) => (
-            <button key={p} className={pestana === p ? 'activa' : ''} onClick={() => setPestana(p)}>
-              {{ capas: 'Capas', buscar: 'Buscar', espacial: 'Consultas espaciales', ruta: 'Ruta' }[p]}
+            <button key={p} className={pestana === p ? 'activa' : ''} onClick={() => elegirPestana(p)}>
+              {p === 'espacial'
+                ? <><span className="largo">Consultas espaciales</span><span className="corto">Consultas</span></>
+                : { capas: 'Capas', buscar: 'Buscar', ruta: 'Ruta' }[p]}
             </button>
           ))}
         </nav>
@@ -106,25 +140,29 @@ export default function App() {
           {!datos && !error && <p>Cargando capas…</p>}
           {datos && pestana === 'capas' && (
             <PanelCapas datos={datos} visibles={visibles} setVisibles={setVisibles} leyenda={leyenda}
-              abrirTabla={(c) => setTabla(c)} />
+              abrirTabla={(c) => { setTabla(c); plegar() }} />
           )}
           {datos && pestana === 'buscar' && <PanelBuscar datos={datos} irA={irA} setResaltados={setResaltados} />}
           {datos && pestana === 'espacial' && (
             <PanelEspacial datos={datos} radio={radio} setRadio={setRadio} modoClick={modoClick}
-              setModoClick={setModoClick} resultados={resultados} setResultados={setResultados}
+              setModoClick={elegirEnMapa} resultados={resultados} setResultados={setResultados}
               setResaltados={setResaltados} setPoligono={setPoligono} setBuffer={setBuffer} irA={irA} limpiar={limpiar} />
           )}
           {datos && pestana === 'ruta' && (
             <PanelRuta datos={datos} origen={origen} setOrigen={setOrigen} modoClick={modoClick}
-              setModoClick={setModoClick} setRuta={setRuta} setError={setError} limpiar={limpiar} />
+              setModoClick={elegirEnMapa} setRuta={setRuta}
+              alCalcular={(t) => { setAvisoRuta(t); plegar() }} setError={setError} limpiar={limpiar} />
           )}
         </div>
       </aside>
 
       <main>
         <Mapa datos={datos} visibles={visibles} piso={piso} base={base} foco={foco} resaltados={resaltados}
-          buffer={buffer} poligono={poligono} ruta={ruta} modoClick={modoClick !== null} onClickMapa={onClickMapa} />
-        {modoClick && <div className="aviso-click">Haga clic en el mapa para elegir el punto · <button onClick={() => setModoClick(null)}>Cancelar</button></div>}
+          buffer={buffer} poligono={poligono} ruta={ruta} modoClick={modoClick !== null} onClickMapa={onClickMapa} onPopup={plegar} />
+        {avisoRuta && !modoClick && (
+          <div className="aviso-ruta" onClick={() => setAvisoRuta(null)}>{avisoRuta} <span>×</span></div>
+        )}
+        {modoClick && <div className="aviso-click">Toque el mapa para elegir el punto <button onClick={() => { setModoClick(null); mostrar() }}>Cancelar</button></div>}
         {tabla && datos && <Tabla capa={tabla} datos={datos} piso={piso} cerrar={() => setTabla(null)} irA={irA} cambiar={setTabla} />}
       </main>
     </div>
@@ -167,7 +205,7 @@ function PanelCapas(p: {
           </li>
         ))}
       </ul>
-      <p className="nota">Los pisos 2 a 4 no se pudieron levantar: no hubo autorización para ingresar.</p>
+      <p className="nota">El piso 2 sale del croquis (sin acceso para saber qué unidad ocupa cada oficina). Los pisos 3 y 4 no se pudieron levantar.</p>
     </>
   )
 }
@@ -179,13 +217,23 @@ function PanelBuscar(p: { datos: Datos; irA: (lon: number, lat: number, codigo?:
   const [piso, setPiso] = useState('')
   const [unidad, setUnidad] = useState('')
   const [res, setRes] = useState<Resultado[] | null>(null)
+  const filtros = { q, tipo, piso, unidad }
+  // los filtros se aplican apenas se elige una opción
+  const filtrar = (cambio: Partial<{ tipo: string; piso: string; unidad: string }>) => {
+    if (cambio.tipo !== undefined) setTipo(cambio.tipo)
+    if (cambio.piso !== undefined) setPiso(cambio.piso)
+    if (cambio.unidad !== undefined) setUnidad(cambio.unidad)
+    void ejecutar(cambio)
+  }
 
   const amb = p.datos.ambiente.features
   const tipos = [...new Set(amb.map((f) => f.properties.tipo_nombre as string))].sort()
   const unidades = [...new Set(amb.map((f) => f.properties.unidad_nombre as string).filter(Boolean))].sort()
   const pisos = [...new Set(amb.map((f) => f.properties.piso as number))].sort()
 
-  const ejecutar = async () => {
+  type Filtros = { q: string; tipo: string; piso: string; unidad: string }
+  const ejecutar = async (cambio: Partial<Filtros> = {}) => {
+    const { q, tipo, piso, unidad } = { ...filtros, ...cambio }
     // 1) texto: función buscar() de la base (sin tildes ni mayúsculas, busca también por unidad y sigla)
     let codigos: Set<string> | null = null
     let extra: Resultado[] = []
@@ -212,12 +260,19 @@ function PanelBuscar(p: { datos: Datos; irA: (lon: number, lat: number, codigo?:
   return (
     <>
       <h2>Consulta alfanumérica</h2>
-      <form onSubmit={(e) => { e.preventDefault(); void ejecutar() }} className="form">
-        <input placeholder="Nombre, sigla o unidad (ej.: activo, DAEF, secretaría)" value={q} onChange={(e) => setQ(e.target.value)} />
-        <label>Tipo<select value={tipo} onChange={(e) => setTipo(e.target.value)}><option value="">Todos</option>{tipos.map((t) => <option key={t}>{t}</option>)}</select></label>
-        <label>Piso<select value={piso} onChange={(e) => setPiso(e.target.value)}><option value="">Todos</option>{pisos.map((x) => <option key={x} value={x}>{nombrePiso(x)}</option>)}</select></label>
-        <label>Unidad<select value={unidad} onChange={(e) => setUnidad(e.target.value)}><option value="">Todas</option>{unidades.map((u) => <option key={u}>{u}</option>)}</select></label>
-        <button type="submit">Buscar</button>
+      <form onSubmit={(e) => {
+        e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); void ejecutar()
+      }} className="form">
+        <div className="fila-busqueda">
+          <input type="search" enterKeyHint="search" placeholder="Ej.: secretaría, DAEF, activo fijo" value={q}
+            onChange={(e) => setQ(e.target.value)} />
+          <button type="submit">Buscar</button>
+        </div>
+        <div className="filtros">
+        <label>Tipo<select value={tipo} onChange={(e) => filtrar({ tipo: e.target.value })}><option value="">Todos</option>{tipos.map((t) => <option key={t}>{t}</option>)}</select></label>
+        <label>Piso<select value={piso} onChange={(e) => filtrar({ piso: e.target.value })}><option value="">Todos</option>{pisos.map((x) => <option key={x} value={x}>{nombrePiso(x)}</option>)}</select></label>
+        <label>Unidad<select value={unidad} onChange={(e) => filtrar({ unidad: e.target.value })}><option value="">Todas</option>{unidades.map((u) => <option key={u}>{u}</option>)}</select></label>
+        </div>
       </form>
       <ListaResultados res={res} irA={p.irA} />
     </>
@@ -229,7 +284,7 @@ function ListaResultados({ res, irA }: { res: Resultado[] | null; irA: (lon: num
   if (!res.length) return <p className="nota">Sin resultados.</p>
   return (
     <>
-      <p className="nota">{res.length} resultado(s). Clic para ubicarlo en el mapa.</p>
+      <p className="nota">{res.length} resultado(s). Tóquelo para ubicarlo en el mapa.</p>
       <ul className="resultados">
         {res.map((r) => (
           <li key={r.capa + r.codigo} onClick={() => irA(r.lon, r.lat, r.codigo)}>
@@ -284,7 +339,7 @@ function PanelEspacial(p: {
           {poligonos.map((f: Feature) => <option key={f.properties.codigo} value={f.properties.codigo}>{f.properties.nombre}</option>)}
         </select></label>
         <label>Piso<select value={pisoPol} onChange={(e) => setPisoPol(e.target.value)}>
-          <option value="">Todos</option><option value="0">Planta baja</option><option value="1">Piso 1</option>
+          <option value="">Todos</option><option value="0">Planta baja</option><option value="1">Piso 1</option><option value="2">Piso 2</option>
         </select></label>
         <button onClick={() => void dentro()}>Consultar</button>
       </div>
@@ -298,7 +353,7 @@ function PanelEspacial(p: {
 function PanelRuta(p: {
   datos: Datos; origen: [number, number] | null; setOrigen: (o: [number, number] | null) => void
   modoClick: Click; setModoClick: (c: Click) => void; setRuta: (r: RutaDibujo | null) => void
-  setError: (e: string | null) => void; limpiar: () => void
+  setError: (e: string | null) => void; limpiar: () => void; alCalcular: (info: string) => void
 }) {
   const destinos = [...p.datos.ambiente.features, ...p.datos.punto_interes.features, ...p.datos.area.features]
   const viaAv = p.datos.via.features.find((f) => f.properties.codigo.endsWith('V07'))
@@ -325,9 +380,11 @@ function PanelRuta(p: {
     if (!r.encontrada || !r.ruta) { setInfo(r.motivo ?? 'No se encontró ruta.'); p.setRuta(null); return }
     p.setRuta({ linea: r.ruta as GeoJSON.Geometry, origen: o, destino: d })
     const pisoDest = fd.properties.piso
-    setInfo(`Recorrido por la red: ${r.longitud_m} m (unos ${Math.max(1, Math.round((r.longitud_m ?? 0) / 75))} min a pie).` +
+    const texto = (`Recorrido por la red: ${r.longitud_m} m (unos ${Math.max(1, Math.round((r.longitud_m ?? 0) / 75))} min a pie).` +
       (typeof pisoDest === 'number' && pisoDest > 0 ? ` El destino está en ${nombrePiso(pisoDest)}: subir por las gradas principales.` : '') +
       (r.seguridad?.length ? ` Elementos de seguridad cerca: ${r.seguridad.map((s) => s.nombre).join(', ')}.` : ''))
+    setInfo(texto)
+    p.alCalcular(texto)
   }
 
   return (

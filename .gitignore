@@ -45,3 +45,6 @@ docs/transcripciones/
 # Supabase CLI
 supabase/.temp/
 supabase/.branches/
+
+# Imagen satelital de fondo del plano (se regenera con scripts/arcgis/descargar_fondo.py)
+arcgis/fondo/
