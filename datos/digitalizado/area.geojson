@@ -1,0 +1,201 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-PARQ-ADM",
+    "TIPO": "PARQUEO",
+    "NOMBRE": "Parqueo del Edificio Administrativo",
+    "MATERIAL": "cemento",
+    "ACCESO": "publico",
+    "NOTA": "Al este del edificio, entre el Rectorado y el CAI-UAGRM. Solo la superficie pavimentada."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63.1918198,
+       -17.7752238
+      ],
+      [
+       -63.1917071,
+       -17.7752111
+      ],
+      [
+       -63.1915516,
+       -17.7752417
+      ],
+      [
+       -63.1913772,
+       -17.7752826
+      ],
+      [
+       -63.1912968,
+       -17.7753081
+      ],
+      [
+       -63.1912431,
+       -17.7753515
+      ],
+      [
+       -63.1912243,
+       -17.7754154
+      ],
+      [
+       -63.1912565,
+       -17.7754486
+      ],
+      [
+       -63.1914577,
+       -17.7755048
+      ],
+      [
+       -63.1915998,
+       -17.7755482
+      ],
+      [
+       -63.1916723,
+       -17.7755431
+      ],
+      [
+       -63.191691,
+       -17.7754409
+      ],
+      [
+       -63.1916803,
+       -17.7753567
+      ],
+      [
+       -63.1917393,
+       -17.7753337
+      ],
+      [
+       -63.1918064,
+       -17.7753337
+      ],
+      [
+       -63.1918305,
+       -17.7752877
+      ],
+      [
+       -63.1918198,
+       -17.7752238
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-JAR-PARQ",
+    "TIPO": "JARDIN",
+    "NOMBRE": "Isla verde del parqueo",
+    "MATERIAL": "cesped_natural",
+    "ACCESO": "publico",
+    "NOTA": "Isla arbolada entre el acceso este del edificio y el parqueo."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63.1918064,
+       -17.7753413
+      ],
+      [
+       -63.1916857,
+       -17.7753592
+      ],
+      [
+       -63.1916964,
+       -17.7754741
+      ],
+      [
+       -63.1917796,
+       -17.7754971
+      ],
+      [
+       -63.191852,
+       -17.7754537
+      ],
+      [
+       -63.19186,
+       -17.7753796
+      ],
+      [
+       -63.1918064,
+       -17.7753413
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "CODIGO": "CAMPUS-AV-ADM",
+    "TIPO": "AREA_VERDE",
+    "NOMBRE": "Franja verde lateral del Edificio Administrativo",
+    "MATERIAL": "cesped_natural",
+    "ACCESO": "publico",
+    "NOTA": "Franja arbolada entre la fachada oeste y la acera de la avenida (no incluye la avenida)."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -63.1922168,
+       -17.7751089
+      ],
+      [
+       -63.1921631,
+       -17.7751319
+      ],
+      [
+       -63.1922489,
+       -17.7754103
+      ],
+      [
+       -63.1922328,
+       -17.7754971
+      ],
+      [
+       -63.1922892,
+       -17.7755278
+      ],
+      [
+       -63.1923482,
+       -17.7755431
+      ],
+      [
+       -63.1923321,
+       -17.7754665
+      ],
+      [
+       -63.1922972,
+       -17.7753388
+      ],
+      [
+       -63.192257,
+       -17.7752238
+      ],
+      [
+       -63.1922168,
+       -17.7751089
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
