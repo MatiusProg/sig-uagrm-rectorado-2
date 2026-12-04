@@ -251,6 +251,15 @@ def exportar():
             df.extent = edificio.getExtent()
             df.scale = math.ceil(df.scale * 1.5 / 50.0) * 50
             df.referenceScale = df.scale * AUMENTO
+        # encabezado = nombre de la capa (en vez del campo "TIPO")
+        estilo = arcpy.mapping.ListStyleItems("ESRI.style", "Legend Items",
+                                              "Horizontal Single Symbol Layer Name and Label")[0]
+        for lyr in leyenda.listLegendItemLayers():
+            leyenda.updateItem(lyr, estilo)
+        if sufijo == "P1":
+            # más corta: así ArcMap elige divisiones redondas (0-5-10 m) y el rótulo no se sale de la hoja
+            barra = [e for e in arcpy.mapping.ListLayoutElements(mxd, "MAPSURROUND_ELEMENT") if "North" not in e.name][0]
+            barra.elementWidth = 1.6
         # la leyenda ocupa la columna derecha, entre el título y el norte
         leyenda.elementWidth = 2.3
         if leyenda.elementHeight > 4.1:
