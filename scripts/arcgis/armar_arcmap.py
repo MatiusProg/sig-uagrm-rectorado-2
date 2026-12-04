@@ -5,16 +5,17 @@ Genera:
   arcgis/RECT2.gdb            File Geodatabase (WGS84) con dominios para TIPO, PISO y S/N
   arcgis/RECT2_Plano.mxd      plano con capas simbolizadas por TIPO, etiquetas, leyenda,
                               norte y escala (vista en WGS84 / UTM 20S para medir en metros)
-  arcgis/RECT2_Plano_PB.png   exportación de la planta baja
-  arcgis/RECT2_Plano_P1.png   exportación del primer piso
+  arcgis/RECT2_Plano_PB.png/.pdf   plano de la planta baja
+  arcgis/RECT2_Plano_P1.png/.pdf   plano del primer piso
 
-Se corre con el Python de ArcGIS (2.7), después de scripts/etl/exportar_shp.py:
-  C:\\Python27\\ArcGIS10.8\\python.exe scripts\\arcgis\\armar_arcmap.py
+Se corre con el Python de ArcGIS (2.7), después de scripts/etl/exportar_shp.py y
+scripts/arcgis/descargar_fondo.py (imagen satelital de fondo):
+  C:\\Python27\\ArcGIS10.8\\python.exe scripts\\arcgis\\armar_arcmap.py [--gdb]
 """
 from __future__ import print_function
 
+import math
 import os
-import shutil
 
 import arcpy
 
@@ -24,7 +25,8 @@ SALIDA = os.path.join(RAIZ, "arcgis")
 GDB = os.path.join(SALIDA, "RECT2.gdb")
 MXD = os.path.join(SALIDA, "RECT2_Plano.mxd")
 INSTAL = arcpy.GetInstallInfo()["InstallDir"]
-PLANTILLA = os.path.join(INSTAL, "MapTemplates", "Traditional Layouts", "LandscapeClassic.mxd")
+PLANTILLA = os.path.join(INSTAL, "MapTemplates", "Traditional Layouts", "LetterLandscape.mxd")  # carta horizontal
+FONDO = os.path.join(SALIDA, "fondo", "satelite.tif")  # scripts/arcgis/descargar_fondo.py
 SIMBOLOGIA = os.path.join(INSTAL, "ArcToolbox", "Templates", "Layers")
 WGS84 = arcpy.SpatialReference(4326)
 UTM20S = arcpy.SpatialReference(32720)  # WGS 84 / UTM zona 20 Sur: solo para la vista
@@ -101,11 +103,32 @@ def simbolizar(df, lyr, plantilla, fc, campo="TIPO"):
     lyr.symbology.showOtherValues = False
 
 
-def etiquetar(lyr, expresion):
+# Escala de referencia: los símbolos del mapa se dibujan AUMENTO veces más grandes
+AUMENTO = 2.5
+LETRA_BASE = 8.0  # tamaño de la etiqueta por defecto de ArcMap (pt), que también crece AUMENTO veces
+
+
+def etiquetar(lyr, campo, tam=7, color=(255, 255, 255)):
+    """Etiqueta en negrita: blanca sobre la imagen, negra sobre el techo claro del edificio. tam: pt.
+    Con escala de referencia ArcMap ignora un tamaño fijo, así que se da en % del tamaño base."""
     lyr.showLabels = True
+    escala = int(round(100.0 * tam / (LETRA_BASE * AUMENTO)))
     for lc in lyr.labelClasses:
-        lc.expression = expresion
+        lc.expression = ('"<FNT scale=\'%d\'><CLR red=\'%d\' green=\'%d\' blue=\'%d\'><BOL>" & [%s] & '
+                         '"</BOL></CLR></FNT>"' % ((escala,) + tuple(color) + (campo,)))
         lc.showClassLabels = True
+
+
+# Diagramación en pulgadas sobre carta horizontal (11 x 8,5): mapa grande a la izquierda y
+# una columna de 2,5" a la derecha con leyenda, norte, escala y créditos.
+PAGINA_ANCHO, PAGINA_ALTO = 11.0, 8.5
+MARGEN = 0.3
+COLUMNA_X = 8.35
+TITULO = u"Edificio Administrativo · UAGRM"
+CREDITOS = (u"SIG INF442 · Grupo Rectorado (2)\r\n"
+            u"Sistema de referencia: WGS84\r\n(vista en UTM 20S para medir en metros)\r\n"
+            u"Datos: levantamiento de campo con\r\nSW Maps y digitalización propia\r\n"
+            u"Imagen: Esri World Imagery\r\nDiciembre 2026")
 
 
 def armar_mxd():
@@ -114,10 +137,22 @@ def armar_mxd():
     df.name = u"Edificio Administrativo"
     df.spatialReference = UTM20S
     leyenda = arcpy.mapping.ListLayoutElements(mxd, "LEGEND_ELEMENT")[0]
-    leyenda.autoAdd = True
     leyenda.title = u"Leyenda"
 
-    def agregar(nombre, titulo, plantilla=None, consulta=None, etiqueta=None, visible=True):
+    # Fondo: imagen satelital georreferenciada (fuera de la leyenda)
+    leyenda.autoAdd = False
+    if os.path.exists(FONDO):
+        # el .jgw da la posición; el sistema (Web Mercator) hay que declararlo
+        arcpy.DefineProjection_management(FONDO, arcpy.SpatialReference(3857))
+        arcpy.CalculateStatistics_management(FONDO)  # sin estadísticas ArcMap no realza bien los colores
+        # capa de 3 bandas explícita para que se dibuje en color real (RGB)
+        fondo = arcpy.MakeRasterLayer_management(FONDO, u"Imagen satelital (Esri)", band_index="1;2;3").getOutput(0)
+        arcpy.mapping.AddLayer(df, fondo, "BOTTOM")
+    else:
+        print("Aviso: no hay imagen de fondo; correr antes scripts/arcgis/descargar_fondo.py")
+    leyenda.autoAdd = True
+
+    def agregar(nombre, titulo, plantilla=None, consulta=None, etiqueta=None, visible=True, transparencia=0):
         lyr = arcpy.mapping.Layer(os.path.join(GDB, nombre))
         lyr.name = titulo
         if consulta:
@@ -127,46 +162,57 @@ def armar_mxd():
         if plantilla:
             simbolizar(df, lyr, plantilla, os.path.join(GDB, nombre))
         if etiqueta:
-            etiquetar(lyr, etiqueta)
+            etiquetar(lyr, *etiqueta)
+        if transparencia:
+            lyr.transparency = transparencia
         lyr.visible = visible
         return lyr
 
-    agregar("edificio", u"Edificio Administrativo", etiqueta="[NOMBRE]")
-    agregar("area", u"Áreas", "GroupPolygons.lyr")
+    agregar("edificio", u"Edificio Administrativo", etiqueta=("NOMBRE", 10), transparencia=45)
+    agregar("area", u"Áreas", "GroupPolygons.lyr", transparencia=35)
     agregar("via", u"Vías y senderos", "GroupPolylines.lyr")
-    agregar("punto_interes", u"Puntos de interés (planta baja)", "GroupPoints.lyr", "PISO = 0", "[NOMBRE]")
-    agregar("punto_interes", u"Puntos de interés (piso 1)", "GroupPoints.lyr", "PISO = 1", "[NOMBRE]", False)
-    agregar("ambiente", u"Ambientes (planta baja)", "GroupPoints.lyr", "PISO = 0", "[NOMBRE]")
-    agregar("ambiente", u"Ambientes (piso 1)", "GroupPoints.lyr", "PISO = 1", "[NOMBRE]", False)
+    agregar("punto_interes", u"Puntos de interés (planta baja)", "GroupPoints.lyr", "PISO = 0", ("NOMBRE", 6.5, (0, 0, 0)))
+    agregar("punto_interes", u"Puntos de interés (piso 1)", "GroupPoints.lyr", "PISO = 1", ("NOMBRE", 6.5, (0, 0, 0)), False)
+    agregar("ambiente", u"Ambientes (planta baja)", "GroupPoints.lyr", "PISO = 0", ("NOMBRE", 7, (0, 0, 0)))
+    agregar("ambiente", u"Ambientes (piso 1)", "GroupPoints.lyr", "PISO = 1", ("NOMBRE", 7, (0, 0, 0)), False)
 
-    # Encuadre: edificio, áreas y vías, con margen
+    # Encuadre: edificio, áreas y vías, a una escala redonda
     ext = None
     for lyr in arcpy.mapping.ListLayers(mxd, "*", df):
         if lyr.name in (u"Edificio Administrativo", u"Áreas", u"Vías y senderos"):
             e = lyr.getExtent()
             ext = e if ext is None else arcpy.Extent(min(ext.XMin, e.XMin), min(ext.YMin, e.YMin),
                                                      max(ext.XMax, e.XMax), max(ext.YMax, e.YMax))
-    df.extent = ext
-    df.scale = df.scale * 1.1
 
-    # Diagramación: vista más angosta y leyenda a la derecha, sobre fondo blanco
+    # Diagramación
     marco = arcpy.mapping.ListLayoutElements(mxd, "DATAFRAME_ELEMENT")[0]
-    marco.elementWidth = 22.0
-    leyenda.elementPositionX = 27.6
-    leyenda.elementPositionY = 21.0 - leyenda.elementHeight
-    for e in arcpy.mapping.ListLayoutElements(mxd, "MAPSURROUND_ELEMENT"):
-        if "North" in e.name:
-            e.elementPositionX, e.elementPositionY = 25.6, 18.6
-        else:
-            e.elementPositionX, e.elementPositionY = 21.0, 1.5
+    marco.elementPositionX, marco.elementPositionY = MARGEN, MARGEN
+    marco.elementWidth = COLUMNA_X - 2 * MARGEN
+    marco.elementHeight = PAGINA_ALTO - 2 * MARGEN - 0.55
+    df.extent = ext
+    df.scale = math.ceil(df.scale * 1.06 / 50.0) * 50
+    df.referenceScale = df.scale * AUMENTO  # a la escala del mapa todo se ve AUMENTO veces más grande
 
     for t in arcpy.mapping.ListLayoutElements(mxd, "TEXT_ELEMENT"):
         if "title" in t.text:
-            t.text = u"Edificio Administrativo · UAGRM"
-            t.fontSize = 40
-        elif "Double-click" in t.text:
-            t.text = u"SIG INF442 · Grupo Rectorado (2) · Datum WGS84 (vista UTM 20S) · Diciembre 2026"
-            t.elementPositionX, t.elementPositionY = 5.3, 1.3
+            t.name = "titulo"
+            t.text = TITULO
+            t.fontSize = 20
+            # el texto está anclado al centro: se centra sobre el mapa
+            t.elementPositionX = COLUMNA_X / 2.0
+            t.elementPositionY = PAGINA_ALTO - MARGEN - 0.45
+        else:
+            t.name = "creditos"
+            t.text = CREDITOS
+            t.fontSize = 7.5
+            t.elementPositionX, t.elementPositionY = COLUMNA_X, MARGEN
+    for e in arcpy.mapping.ListLayoutElements(mxd, "MAPSURROUND_ELEMENT"):
+        if "North" in e.name:
+            e.elementHeight = 0.7
+            e.elementPositionX, e.elementPositionY = COLUMNA_X + 0.95, 2.45
+        else:
+            e.elementWidth = 2.3
+            e.elementPositionX, e.elementPositionY = COLUMNA_X, 1.85
 
     mxd.relativePaths = True
     mxd.title = u"Oficinas Administrativas del Rectorado (2)"
@@ -174,22 +220,45 @@ def armar_mxd():
     if os.path.exists(MXD):
         os.remove(MXD)
     mxd.saveACopy(MXD)
-
-    # Exportar planta baja y primer piso
-    mxd = arcpy.mapping.MapDocument(MXD)
-    df = arcpy.mapping.ListDataFrames(mxd)[0]
-    for sufijo, piso in (("PB", "planta baja"), ("P1", "piso 1")):
-        for lyr in arcpy.mapping.ListLayers(mxd, "*", df):
-            if "(" in lyr.name:
-                lyr.visible = piso in lyr.name
-        for t in arcpy.mapping.ListLayoutElements(mxd, "TEXT_ELEMENT"):
-            if t.text.startswith(u"Edificio Administrativo"):
-                t.text = u"Edificio Administrativo · " + piso.capitalize()
-        arcpy.mapping.ExportToPNG(mxd, os.path.join(SALIDA, "RECT2_Plano_%s.png" % sufijo), resolution=110)
     print("MXD:", MXD)
 
 
+def exportar():
+    """Un plano por piso: solo sus capas visibles y en la leyenda, en PNG (diapositivas) y PDF."""
+    for sufijo, piso, otro in (("PB", u"planta baja", u"piso 1"), ("P1", u"piso 1", u"planta baja")):
+        mxd = arcpy.mapping.MapDocument(MXD)
+        df = arcpy.mapping.ListDataFrames(mxd)[0]
+        leyenda = arcpy.mapping.ListLayoutElements(mxd, "LEGEND_ELEMENT")[0]
+        for lyr in arcpy.mapping.ListLayers(mxd, "*", df):
+            if u"(" in lyr.name and u"(Esri)" not in lyr.name:
+                lyr.visible = piso in lyr.name
+                if otro in lyr.name:
+                    leyenda.removeItem(lyr)
+        if sufijo == "P1":
+            # plano interior: acercar al edificio (el sendero a la avenida es de planta baja)
+            edificio = arcpy.mapping.ListLayers(mxd, u"Edificio Administrativo", df)[0]
+            df.extent = edificio.getExtent()
+            df.scale = math.ceil(df.scale * 1.5 / 50.0) * 50
+            df.referenceScale = df.scale * AUMENTO
+        # la leyenda ocupa la columna derecha, entre el título y el norte
+        leyenda.elementWidth = 2.3
+        if leyenda.elementHeight > 4.1:
+            leyenda.elementHeight = 4.1
+        leyenda.elementPositionX = COLUMNA_X
+        leyenda.elementPositionY = PAGINA_ALTO - MARGEN - 0.55 - leyenda.elementHeight
+        titulo = arcpy.mapping.ListLayoutElements(mxd, "TEXT_ELEMENT", "titulo")[0]
+        titulo.text = TITULO + u" · " + piso.capitalize()
+        base = os.path.join(SALIDA, "RECT2_Plano_%s" % sufijo)
+        arcpy.mapping.ExportToPNG(mxd, base + ".png", resolution=150)
+        arcpy.mapping.ExportToPDF(mxd, base + ".pdf", resolution=200, image_quality="BEST")
+        print("Exportado:", base + ".png / .pdf")
+
+
 if __name__ == "__main__":
+    import sys
     arcpy.env.overwriteOutput = True
-    armar_gdb()
+    # La GDB solo se rehace si no existe o si se pide (--gdb): ArcMap abierto la bloquea
+    if "--gdb" in sys.argv or not arcpy.Exists(GDB):
+        armar_gdb()
     armar_mxd()
+    exportar()
