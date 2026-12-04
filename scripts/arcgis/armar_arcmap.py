@@ -26,7 +26,14 @@ GDB = os.path.join(SALIDA, "RECT2.gdb")
 MXD = os.path.join(SALIDA, "RECT2_Plano.mxd")
 INSTAL = arcpy.GetInstallInfo()["InstallDir"]
 PLANTILLA = os.path.join(INSTAL, "MapTemplates", "Traditional Layouts", "LetterLandscape.mxd")  # carta horizontal
-FONDO = os.path.join(SALIDA, "fondo", "satelite.tif")  # scripts/arcgis/descargar_fondo.py
+FONDO = os.path.join(SALIDA, "fondo", "satelite.tif")
+# Simbología propia: si existe arcgis/simbologia/<archivo>.lyr se usa en vez de los colores automáticos
+SIMBOLOGIA_PROPIA = os.path.join(SALIDA, "simbologia")
+SIMBOLOGIA_ARCHIVO = {
+    u"Edificio Administrativo": "edificio.lyr", u"Áreas": "areas.lyr", u"Vías y senderos": "vias.lyr",
+    u"Puntos de interés (planta baja)": "puntos_pb.lyr", u"Puntos de interés (piso 1)": "puntos_p1.lyr",
+    u"Ambientes (planta baja)": "ambientes_pb.lyr", u"Ambientes (piso 1)": "ambientes_p1.lyr",
+}  # scripts/arcgis/descargar_fondo.py
 SIMBOLOGIA = os.path.join(INSTAL, "ArcToolbox", "Templates", "Layers")
 WGS84 = arcpy.SpatialReference(4326)
 UTM20S = arcpy.SpatialReference(32720)  # WGS 84 / UTM zona 20 Sur: solo para la vista
@@ -159,7 +166,11 @@ def armar_mxd():
             lyr.definitionQuery = consulta
         arcpy.mapping.AddLayer(df, lyr, "TOP")
         lyr = arcpy.mapping.ListLayers(mxd, titulo, df)[0]
-        if plantilla:
+        propia = os.path.join(SIMBOLOGIA_PROPIA, SIMBOLOGIA_ARCHIVO[titulo])
+        if os.path.exists(propia):
+            # colores elegidos a mano en ArcMap y guardados como .lyr (ver arcgis/simbologia/LEEME.txt)
+            arcpy.mapping.UpdateLayer(df, lyr, arcpy.mapping.Layer(propia), True)
+        elif plantilla:
             simbolizar(df, lyr, plantilla, os.path.join(GDB, nombre))
         if etiqueta:
             etiquetar(lyr, *etiqueta)

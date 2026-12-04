@@ -1,0 +1,16 @@
+Simbología propia del plano (colores elegidos a mano en ArcMap)
+
+arcpy 10.8 no puede asignar colores, así que se eligen en ArcMap y se guardan aquí.
+Para cada capa: clic derecho en la capa → Save As Layer File... → guardar en esta carpeta
+con el nombre exacto:
+
+  Edificio Administrativo              → edificio.lyr
+  Áreas                                → areas.lyr
+  Vías y senderos                      → vias.lyr
+  Puntos de interés (planta baja)      → puntos_pb.lyr
+  Puntos de interés (piso 1)           → puntos_p1.lyr
+  Ambientes (planta baja)              → ambientes_pb.lyr
+  Ambientes (piso 1)                   → ambientes_p1.lyr
+
+Después, scripts/arcgis/armar_arcmap.py usa estos colores (y los encabezados de la leyenda)
+cada vez que regenera el plano y lo exporta a PNG y PDF.
