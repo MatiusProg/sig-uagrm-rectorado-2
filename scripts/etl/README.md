@@ -3,6 +3,7 @@
 | Script | Qué hace |
 |---|---|
 | `digitalizar.py` | Edificio, áreas y vías digitalizados sobre Esri World Imagery (z19) y los recorridos GPS. Escribe `datos/digitalizado/*.geojson` (WGS84). |
+| `exportar_shp.py` | Exporta las 5 capas de Supabase a `datos/shp/` (shapefiles WGS84 para ArcMap 10.8). Necesita `pyshp`. |
 | `cargar_campo.py` | Lee `datos/campo/swmaps/*.swmz`, aplica la curaduría (códigos, duplicados, posiciones corregidas con el croquis) y genera `datos/carga/carga-rect2.sql` y las fotos de `web/public/fotos/RECT2/`. |
 
 ```bash
