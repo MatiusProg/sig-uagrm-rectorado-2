@@ -1,5 +1,5 @@
 -- Generado por scripts/etl/cargar_campo.py. No editar a mano.
--- 2026-12-04 16:01
+-- 2026-12-04 16:16
 begin;
 delete from public.foto where grupo_id = 2;
 delete from public.via where grupo_id = 2;
